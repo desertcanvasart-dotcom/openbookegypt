@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+/*
+ * Open Book Egypt design tokens, copied exactly from DESIGN.md
+ * (open-book-egypt-design-system.md v3 wins where they differ).
+ *
+ * Tailwind's own palettes, sizes, radii and shadows are cleared first, so
+ * only the brand's values exist: `bg-paper`, `p-16` (16px), `rounded-card`,
+ * `text-h1`, `shadow-sm`. A class outside this list does not compile to
+ * anything — that is the point (opening prompt §3 rule 7).
+ */
+@theme {
+  --color-*: initial;
+  --color-paper: #f6f6f4;
+  --color-surface-raised: #ffffff;
+  --color-mist: #e7e7ea;
+  --color-mist-soft: #f0f0f1;
+  --color-graphite: #17191e;
+  --color-graphite-hover: #2a2d35;
+  --color-on-graphite: #f6f6f4;
+  --color-violet: #5a3fd1;
+  --color-violet-soft: #ece8fb;
+  --color-ink: #1f2228;
+  --color-ink-muted: #5c6068;
+  --color-link: #17191e;
+  --color-line: #dedee2;
+  --color-line-strong: #7c808a;
+  --color-confirmed: #2e6a4c;
+  --color-confirmed-bg: #e4efe8;
+  --color-provisional: #7a4e0c;
+  --color-provisional-bg: #fff1c2;
+  --color-unavailable: #5f656b;
+  --color-unavailable-bg: #eaeaec;
+  --color-error: #a12e2e;
+  --color-error-bg: #f8e4e1;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-heading: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale. Headings: sentence case with negative tracking (C4, to confirm). */
+  --text-*: initial;
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h1-mobile: 32px;
+  --text-h1-mobile--line-height: 40px;
+  --text-h1-mobile--letter-spacing: -0.02em;
+  --text-h1-mobile--font-weight: 600;
+  --text-h2: 30px;
+  --text-h2--line-height: 38px;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+  --text-h3: 23px;
+  --text-h3--line-height: 31px;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 500;
+  --text-quote: 20px;
+  --text-quote--line-height: 30px;
+  --text-quote--font-weight: 500;
+  --text-h4: 18px;
+  --text-h4--line-height: 26px;
+  --text-h4--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 30px;
+  --text-body-lg--font-weight: 400;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-body--font-weight: 400;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-body-sm--font-weight: 400;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-overline: 12px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+  --text-price: 16px;
+  --text-price--line-height: 24px;
+  --text-price--font-weight: 500;
+  --text-price-total: 20px;
+  --text-price-total--line-height: 28px;
+  --text-price-total--font-weight: 600;
+
+  /* Spacing steps only: p-16 is 16px, gap-96 is 96px. */
+  --spacing-*: initial;
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+  --spacing-96: 96px;
+  --spacing-margin-column: 120px;
+  --spacing-control: 44px;
+
+  --container-*: initial;
+  --container-page: 1200px;
+  --container-prose: 680px;
+  --container-ledger: 760px;
+
+  /* Layout breakpoints from the design system, alongside Tailwind's sm–xl. */
+  --breakpoint-fold: 560px;
+  --breakpoint-nav: 720px;
+  --breakpoint-spread: 800px;
+  --breakpoint-margin: 960px;
+
+  --radius-*: initial;
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgba(23, 25, 30, 0.08);
+  --shadow-focus: 0 0 0 2px #f6f6f4, 0 0 0 4px #17191e;
+  --shadow-focus-inverse: 0 0 0 2px #17191e, 0 0 0 4px #f6f6f4;
+
+  --ease-*: initial;
+  --default-transition-duration: 120ms;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    color: var(--color-graphite);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Focus is always the focus-ring shadow, never the browser outline alone. */
+  :focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus);
+  }
+
+  .on-graphite :focus-visible {
+    box-shadow: var(--shadow-focus-inverse);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
