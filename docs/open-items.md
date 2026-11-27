@@ -1,0 +1,85 @@
+# Open items
+
+*Running list. Started 27 Nov 2026 at Gate 1. Every placeholder, missing input or decision needed, with where it comes from. Nothing marked open here is published as fact.*
+
+**Status:** `open` · `answered` (decision recorded, see the note) · `blocked` (waiting on someone else).
+
+## Decisions needed from the owner
+
+| # | Item | Source | Needed by | Status |
+|---|---|---|---|---|
+| OI-05 | **Price validity period** for approved ledgers. Proposed: 14 days, renewed by re-approval. | Tech spec §17.3 | Gate 2 | open |
+| OI-06 | **FX maximum age** at build. Proposed: 2 days (as Autoura Publish). | Tech spec §17.2, R6 | Gate 2 | open |
+| OI-10 | **Who receives the 13% fee** (split between Travel Digital Era and Capital). Not stated on the site until agreed. | Pilot brief §2, §8 | Gate 3 (copy) | open |
+| OI-11 | **Tips:** a ledger line, or "not included" with a typical amount. | Tech spec §17.5 | Gate 2 | open |
+| OI-12 | **Design-system confirmations:** C4 (headings in sentence case with negative tracking, not uppercase) and C9 (headline and tagline placement). | `00` §4 | Gate 2 | open |
+| OI-19 | **Training-crawler policy** (GPTBot, ClaudeBot, Google-Extended, CCBot): allow or block. Search crawlers are allowed either way. | AI-readability §7 | Gate 3 | open |
+| OI-20 | **Icon set:** Lucide at 1.75 stroke, as the design system recommends. | Design system "Iconography" | Gate 2 | open |
+| OI-41 | **Visitor country on Railway.** Railway adds no country header. Options: Cloudflare in front of the Railway service (gives `CF-IPCountry`, also a CDN), or an IP-to-country database in middleware. Recommendation: Cloudflare. | `02` §2 | Gate 3 | open |
+| OI-42 | **Pounds at the payment gateway.** The gateway takes € and US$; does it take £? If not, UK quotes are shown in £ but paid in another currency, which the quote must say. | G14 | Gate 3 | open |
+| OI-43 | **Repository visibility.** `desertcanvasart-dotcom/openbookegypt` exists, empty and **public**. Proposed: make it private before the first push (the docs hold commercial terms and Autoura details). | G17 | now | open |
+| OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
+
+## Autoura
+
+| # | Item | Source | Needed by | Status |
+|---|---|---|---|---|
+| OI-03 | **Capital's `rates_currency`** in Autoura (NULL means EUR, even though the account bills in USD). Check in Capital's settings or let me read it. | `01` §2 | Gate 2 | open |
+| OI-04 | **Live read-only check** against Capital's account once A1 exists (there is no staging environment). | `01` §2 | Gate 2 | open |
+| OI-07 | **The three day tours entered** in Capital's Autoura account with their rates (Giza and Sphinx, Saqqara and Dahshur, Luxor West Bank). Owner will say when done. | G13 | Gate 2 (real fixtures) | blocked (owner) |
+| OI-08 | **Website-lead setup:** a brand mapping `openbookegypt` → Capital's account, and the shared HMAC secret for Open Book. | `01` §3, §9 | Gate 3 | open |
+| OI-09 | **Autoura changes:** A1 (read-only lines endpoint), A2 (`official_url` on entrance fees), A3 (validity on transport and tips, optional), A4 (quote intake, Gate 3). Approved in advance if generic and they change no existing function (G16); each goes to Autoura as a pull request, not merged by me. | `01` §3 | Gate 2 (A1, A2) | answered |
+| OI-39 | **Where "water, parking and tolls" lives** in Autoura, if it is a line at all. | `01` §12 | Gate 2 | open |
+
+## Accounts and access
+
+| # | Item | Source | Needed by | Status |
+|---|---|---|---|---|
+| OI-17 | **New Supabase project** for Open Book: who creates it (I have no Supabase account access), its region, and how the keys reach me (a local `.env.local`, never in chat). | G17 | Gate 2 (M2) | open |
+| OI-18 | **Sanity project**, **email provider** (Postmark or Resend; Autoura uses Resend), **analytics** (Plausible or GA4 with consent), **Sentry**, **Cloudflare Turnstile** keys. | Opening prompt §4 | Gate 3 | open |
+| OI-31 | **Production domain** `openbookegypt.com`: confirmed, and who manages its DNS. | AI-readability §4 | Gate 3 | open |
+| OI-32 | **Operations mailbox** for enquiry notifications. | Tech spec §17.6 | Gate 3 | open |
+
+## Content and facts (Capital and Travel Digital Era)
+
+| # | Item | Source | Needed by | Status |
+|---|---|---|---|---|
+| OI-13 | **Licence wording** ("ETAA 2179"): verified designation and record before it is shown as verified. Capital's registered address. | AI-readability §1; design system open items | Gate 3 | open |
+| OI-14 | **Travel Digital Era's role**: contracting entity, merchant of record, who receives payment. | AI-readability §1, §9 | Gate 3 | open |
+| OI-21 | **Photographs**: one hero per tour (3:2, daylight, real place), guide portraits, share image. Placeholders until then. | Design system "Imagery" | Gate 3 | open |
+| OI-22 | **Guide profiles**: real, Capital-approved guides to publish. | Silo §9.5 | Gate 3 | open |
+| OI-23 | **Service-standard figures** signed off by Capital: vehicle age, quote response hours, replacement-vehicle minutes, complaint acknowledgement hours, resolution days. | Pilot brief §7 | Gate 3 | open |
+| OI-27 | **Product slugs** (permanent): `giza-pyramids-sphinx-private`, `saqqara-dahshur-private`, `luxor-west-bank-private`. | Silo §9.3 | Gate 3 | open |
+| OI-28 | **Search targets** validated against Travel2Egypt's Search Console data. | Silo §9.1 | Gate 3 | open |
+| OI-29 | **Travel2Egypt pages** that link to Open Book products with `?src=t2e`. | Silo §9.2 | after launch | open |
+| OI-30 | **Policy texts**: privacy, terms, cancellation schedule, booking and protection page. | Tech spec §15; pilot brief §4, §7 | Gate 3 | open |
+| OI-33 | **Disclosure register** entries for every supplier in the three tours (for example the lunch restaurant), with evidence. | Pilot brief §3 | Gate 2 (register), launch (evidence) | open |
+| OI-35 | **Trip stories**: route, the order of the day, why this sequence, per tour; DayLine stops and approximate times. | Pilot brief §6; tech spec §15 | Gate 3 | open |
+| OI-37 | **Payment terms** for day tours: pay on the day or a small deposit (amount). | Pilot brief §4 | Gate 3 | open |
+| OI-40 | **Not-included items** with typical amounts, per tour. | Pilot brief §6.3 | Gate 3 | open |
+
+## Commercial and legal (launch blockers, not build blockers)
+
+| # | Item | Source | Status |
+|---|---|---|---|
+| OI-24 | A lawyer confirms day tours fall outside the package-travel rules in each target market (now including the US and the euro area). | Pilot brief §4, §11 | open |
+| OI-25 | Capital term sheet signed (rate basis, fee split, channel boundaries, service obligations, pilot thresholds). | Pilot brief §11 | open |
+| OI-26 | Real gateway fees for € and US$, effective margin, three-view economics. | Pilot brief §8, §11 | open |
+| OI-34 | Pilot thresholds (sample size, duration, contribution, triggers). | Pilot brief §9 | open |
+
+## Answered
+
+| # | Item | Answer | Date |
+|---|---|---|---|
+| — | Source of rates | Autoura (G1) | 27 Nov 2026 |
+| — | Autoura access | New read-only endpoint, A1 (G2) | 27 Nov 2026 |
+| — | Commission treatment | No supplier commissions; the 13% is the only markup (G9) | 27 Nov 2026 |
+| — | FX source | Autoura's daily feed, ExchangeRate-API (G6) | 27 Nov 2026 |
+| OI-01 | Passport basis and currency | Eurozone: EU rates in €; UK: £; others: other-nationality rates in US$. Autoura converts into the quotation currency (G14) | 27 Nov 2026 |
+| OI-02 | What the operator rate includes | Operator rates include the operator's earnings; explained in the terms and conditions (G15) | 27 Nov 2026 |
+| OI-15 | Repository | GitHub, `desertcanvasart-dotcom` account (G17); visibility is OI-43 | 27 Nov 2026 |
+| OI-16 | Hosting | Railway (G17) | 27 Nov 2026 |
+| — | Display currency | € / £ / US$ by country; formats `€1,284.00`, `£1,284.00`, `US$1,284.00` (G7, G14) | 27 Nov 2026 |
+| — | Editor and approver | Mr. Hussein and Adham; never both on one record (G11) | 27 Nov 2026 |
+| — | Custom quotes | Built in Open Book, sent to Autoura; bookings in Autoura (G5) | 27 Nov 2026 |
+| — | Real data as fixtures | Allowed (G13) | 27 Nov 2026 |
