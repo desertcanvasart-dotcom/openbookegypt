@@ -23,3 +23,6 @@ npm-debug.log*
 test-results/
 playwright-report/
 .playwright-cli/
+
+# Third-party tool, copied from pbakaus/impeccable skill-v4.11.1 (not part of the product)
+.claude/skills/

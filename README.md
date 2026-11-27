@@ -24,4 +24,11 @@ Node 22 (see `.nvmrc`).
 | `npm run lint:copy` | Fails on banned wording in site copy; warns on "cost" |
 | `npm run build` | Production build |
 
+## Review tools
+
+| Tool | Version | How it is used |
+|---|---|---|
+| Playwright CLI (`@playwright/cli`) | 0.1.25 (dev dependency) | Screenshots at 1440px and 390px before anything is shown: `NO_UPDATE_NOTIFIER=1 npx playwright-cli open http://localhost:3000`, then `resize 1440 900` and `screenshot --filename=.playwright-cli/shots/home-1440.png`. One-time browser: `npx playwright-cli install-browser chromium`. Its optional agent skill is **not** installed. |
+| Impeccable | skill-v4.11.1 (`.claude/skills/impeccable/`, not committed) | Reviewer only: `audit`, `critique` and `polish` as reports. No hooks, no agents, and never `init`, `document`, `extract`, `generate`, `shape` or `live`. The design system wins over its suggestions. To reinstall, copy `.claude/skills/impeccable/` from the `skill-v4.11.1` tag of `pbakaus/impeccable`; its engine (0.1.31) downloads on first run and is checked against `scripts/engine-checksums.txt`. |
+
 Every host except production sends `noindex` (set `SITE_ENV=production` only on the live service).
