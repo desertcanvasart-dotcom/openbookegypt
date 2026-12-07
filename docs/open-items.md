@@ -18,6 +18,7 @@
 | OI-42 | **Pounds at the payment gateway.** The gateway takes € and US$; does it take £? If not, UK quotes are shown in £ but paid in another currency, which the quote must say. | G14 | Gate 3 | open |
 | OI-43 | **Repository visibility.** `desertcanvasart-dotcom/openbookegypt` exists, empty and **public**. Proposed: make it private before the first push (the docs hold commercial terms and Autoura details). | G17 | now | open |
 | OI-49 | **Ledger details to confirm** (built as proposed, on made-up figures): "Priced" shows the approval date, the day the 14 days start; the passport basis is stated as "Rates for EU passports" or "Rates for non-EU passports"; the ledger is identified by the first 8 characters of its version, since no reference format is decided; "Payment processing included" comes from the design system and has to be true at the payment gateway (OI-26). | Design system "Ledger" | Gate 2 review | open |
+| OI-50 | **How old may a draft be when it is approved?** The 14 days count from approval (G19), so a draft built three weeks ago could still be approved with its old rates and exchange rate. Proposed: refuse a draft more than 2 days old; building again takes one click. Not enforced yet. | `01` §5.2, §7 | Gate 2 | open |
 | OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity: vehicles, tips, airport and hotel staff, water), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
 
 ## Autoura
@@ -36,7 +37,7 @@
 
 | # | Item | Source | Needed by | Status |
 |---|---|---|---|---|
-| OI-17 | **New Supabase project** for Open Book: who creates it (I have no Supabase account access), its region, and how the keys reach me (a local `.env.local`, never in chat). | G17 | Gate 2 (M2) | open |
+| OI-17 | **Supabase project for Open Book:** `.env.local` was not in the project folder on 7 Dec 2026, so nothing is applied yet. Needed there: the names in `.env.example`, including `SUPABASE_DB_URL` (the API keys alone cannot create tables). Then: two-step sign-in switched on, public sign-ups switched off, and accounts for Mr. Hussein and Adham (names and emails entered by the owner in the dashboard). | G17 | Gate 2 (M2) | blocked (owner) |
 | OI-18 | **Sanity project**, **email provider** (Postmark or Resend; Autoura uses Resend), **analytics** (Plausible or GA4 with consent), **Sentry**, **Cloudflare Turnstile** keys. | Opening prompt §4 | Gate 3 | open |
 | OI-31 | **Production domain** `openbookegypt.com`: confirmed, and who manages its DNS. | AI-readability §4 | Gate 3 | open |
 | OI-32 | **Operations mailbox** for enquiry notifications. | Tech spec §17.6 | Gate 3 | open |

@@ -26,6 +26,10 @@ Node 22 (see `.nvmrc`).
 
 The ledger on made-up figures: http://localhost:3000/preview/ledger (not served when `SITE_ENV=production`).
 
+## Database
+
+`supabase/migrations/` holds the schema and the rules that protect a price. `npm test` runs them on an embedded Postgres (PGlite), so no Docker or Supabase account is needed. Connection settings: copy `.env.example` to `.env.local`.
+
 ## Review tools
 
 | Tool | Version | How it is used |

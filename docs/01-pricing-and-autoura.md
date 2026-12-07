@@ -181,11 +181,13 @@ The response is parsed with a strict Zod schema; anything unknown or missing fai
 
 ## 5. Open Book schema (Supabase)
 
-All tables: RLS on, `created_at`, `updated_at`, an `audit_log` trigger on every write. Money columns are `numeric(12,2)`; all arithmetic is in integer cents in code.
+**Built (M2)** in `supabase/migrations/`, except `quotes`, `enquiries` and `survey_responses`, which come with Gate 3. Tested on an embedded Postgres; not yet applied to the real project (OI-17).
+
+All tables: RLS on, nothing can be deleted, and every write to the tables staff or the approval flow change goes to `audit_log`. Money columns are **integer cents** (`subtotal_cents`, `fee_cents`, `total_cents`), as in the code.
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `staff` | `id` (auth user), `name`, `role` (`editor_approver` / `admin`), `mfa_required` | Hussein and Adham are `editor_approver`: each can build and approve, never both on one record. |
+| `staff` | `id` (auth user), `name`, `role` (`editor_approver` / `admin`), `active` | Hussein and Adham are `editor_approver`: each can build and approve, never both on one record. |
 | `products` | `id`, `slug` (permanent), `type` (`day_tour`; `itinerary` behind the Phase B flag), `status` (`live` / `paused` / `retired`), `autoura_tour_id`, `autoura_tier`, `min_pax`, `max_pax` (1, 6), `default_pax` (2), `sanity_id` | The link to Autoura is one id and a tier. |
 | `product_windows` | `product_id`, `travel_from`, `travel_to` | e.g. 1 Dec 2026 to 28 Feb 2027. |
 | `product_line_status` | `product_id`, `line_key`, `status` (`confirmed` / `provisional`) | Provisional tags are Open Book's call, kept per component. |
@@ -202,41 +204,34 @@ All tables: RLS on, `created_at`, `updated_at`, an `audit_log` trigger on every 
 
 ### 5.1 Row-level security
 
-| Table | anon | `editor_approver` | `admin` | service role |
-|---|---|---|---|---|
-| `ledgers` | none | select all; insert drafts; update only through the `approve_ledger` / `withdraw_ledger` functions | as editor | all (server jobs) |
-| `quotes` | none (the `/quote/[token]` page reads through the server after checking the token) | as ledgers | as ledgers | all |
-| `products`, `product_windows`, `product_line_status`, `supplier_display` | none | select, insert, update | all | all |
-| `enquiries` | none (inserted by a server action) | select, update status | all | all |
-| `audit_log` | none | select | select | insert only |
-| `staff` | none | select own | all | all |
+| Table | anon | Staff (active, second factor passed) | The server's key |
+|---|---|---|---|
+| `ledgers` | none | select; approve and withdraw only through the functions, approvers only | select; insert drafts; withdraw a failing or expired price; set `stale`. **Cannot approve.** |
+| `products`, `product_windows`, `product_line_status`, `supplier_display` | none | select, insert, update | select |
+| `autoura_checks`, `alerts` | none | select; resolve alerts | select, insert; resolve alerts |
+| `audit_log` | none | select | select (rows are written by triggers) |
+| `staff` | none | select (own record without the second factor) | select |
+| `quotes`, `enquiries` | *Gate 3* | | |
 
-The public site never uses the anon key for prices. It reads approved snapshots on the server, through one view, `published_ledgers`, which exposes `lines_public` and the totals of approved, non-withdrawn, non-expired ledgers only.
+- **Drafts are saved by the server, not by a person's own sign-in.** Otherwise staff could type a rate in through the API. `built_by` records who asked for the build.
+- **Only `editor_approver` approves** (Mr. Hussein and Adham, G11). An `admin` reads and edits settings but cannot approve.
+- **Staff are added in the Supabase dashboard**, not through the site, so nobody can give themselves the role.
+
+The public site never uses the anon key for prices. It reads approved snapshots on the server, through one view, `published_ledgers`, which exposes `lines_public` and the totals of approved, non-withdrawn, non-expired ledgers only. The view also gives the server the supplier ids and names to keep hidden (`hidden_terms`), so it can check the page (R7); they are never sent to a browser.
 
 ### 5.2 Approval enforced in the database
 
-```sql
--- the approver is never the builder
-alter table ledgers add constraint approver_not_builder
-  check (approved_by is null or approved_by <> built_by);
+The rules are triggers on `ledgers`, so they hold for every caller, including the server's key and a hand-written UPDATE in the dashboard:
 
--- state changes only through these functions (security definer), never a bare UPDATE
-create function approve_ledger(p_id uuid) returns void ...
-  -- requires: caller is staff with role editor_approver or admin
-  --           auth.uid() <> built_by
-  --           caller has completed a second factor in this session (aal2)
-  --           state = 'draft' and the stored integrity check passed
-  -- sets: state = 'approved', approved_by = auth.uid(), approved_at = now(),
-  --       valid_until, lines_public;
-  --       previous approved version for the same product × window × pax × basis → 'superseded'
+- **Insert:** always a draft, by active staff, with R1 to R4 checked again. It replaces the earlier draft of the same price.
+- **Figures:** never change after the insert.
+- **Draft → approved:** the caller is an approver, has passed a second factor, and is not the builder; no open problems (`blockers`) were saved with the draft; no supplier on it has been given another display since the build; it is not an itinerary. The database sets the approver, the time and `valid_until` itself.
+- **Approved → superseded** when its replacement is approved, in the same transaction; **approved → withdrawn** with a reason. Nothing comes back.
+- At most one approved ledger and one draft per product, window, group size and currency.
 
--- an approved row's figures never change
-create trigger ledgers_frozen before update on ledgers
-  -- rejects any change to lines, totals, fx, built_by, approved_by, approved_at
-  -- once state <> 'draft'; allows only state → superseded / withdrawn (+ reason, time)
-```
+`approve_ledger(id)` and `withdraw_ledger(id, reason)` are for approvers. `withdraw_failed_ledger`, `expire_ledgers` and `set_ledger_stale` are for the server. `supabase/__tests__` covers each refusal. The same rules will apply to `quotes`.
 
-The same constraint, functions and trigger apply to `quotes`. Tests cover each refusal: same person, no second factor, wrong state, editing a frozen row.
+The owner of the Supabase project can still switch a trigger off in the dashboard. No database rule can prevent that, so dashboard access should stay with as few people as possible.
 
 ---
 
