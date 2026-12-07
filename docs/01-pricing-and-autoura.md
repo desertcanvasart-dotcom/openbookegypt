@@ -55,7 +55,7 @@ Read from the Autoura code (`main` at `f8f15ce`, 25 Nov 2026). The code shows th
 | Currency | Each rate row can be in its own currency (`rate_currency`: EUR, USD, GBP, EGP). The tenant's run currency is `tenants.rates_currency` (**NULL means EUR**). Capital's account bills in USD (`default_currency`), but its `rates_currency` is not visible in code. | OI-03: confirm Capital's `rates_currency`. A1 converts into the requested ledger currency itself, so this matters only for reading Capital's own screens correctly. |
 | FX | `exchange_rates`, refreshed daily from ExchangeRate-API (exchangerate-api.com), EUR as the hub; a company can override a rate. `source`, `api_fetched_at`, `set_by`, `set_at` are stored. Publish refuses rates older than 2 days. | The ledger prints "ExchangeRate-API, [date]" (or "Capital Travel Service, [date]" for a manual override). |
 | Validity | Entrance fees, guides, meals, activities: `rate_valid_from` / `rate_valid_to`. Hotels and cruises: dated periods. **Transport and tips: no validity dates.** | R11 cannot be checked for transport and tips as things stand (C18). |
-| Evidence | No basis type, no official source link, no disclosure flag. Suppliers carry `default_commission_rate` (unused here, G9). Contracts can be uploaded (`supplier_contracts`). | Basis derived from the table (C16). Official link: change A2. Disclosure register kept in Open Book (C19). |
+| Evidence | No basis type, no official source link, no disclosure flag. Suppliers carry `default_commission_rate` (unused here, G9). Contracts can be uploaded (`supplier_contracts`). | Basis derived from the table (C16). Official link: change A2. Supplier rates need no permission (G18). |
 | Enquiries in | `POST /api/webhooks/website-lead`: HMAC-signed (`X-Autoura-Signature`), routed by a `brand` key to a company through `concierge_brand_mappings`; files a lead, an enquiry row, a client note and a bell notice, once per external reference. Has a dry-run header. | Use as is (G4). Needs a brand mapping for Open Book and the shared secret (Autoura data, not code). |
 | Quotes in | No outside route creates a quote. `b2c_quotes` holds `total_cost`, `margin_percent`, `selling_price`, `currency`, `cost_breakdown` (JSON), `valid_until`, `status`. | A4 would be a new route (§3). |
 | Test environment | No staging environment in the repo. Publish was tested on a made-up "Autoura Sandbox" company created by a seed script. | Tests run against fixtures and a recorded A1 response; a live check uses Capital's account read-only (OI-04). |
@@ -171,7 +171,7 @@ All tables: RLS on, `created_at`, `updated_at`, an `audit_log` trigger on every 
 | `products` | `id`, `slug` (permanent), `type` (`day_tour`; `itinerary` behind the Phase B flag), `status` (`live` / `paused` / `retired`), `autoura_tour_id`, `autoura_tier`, `min_pax`, `max_pax` (1, 6), `default_pax` (2), `sanity_id` | The link to Autoura is one id and a tier. |
 | `product_windows` | `product_id`, `travel_from`, `travel_to` | e.g. 1 Dec 2026 to 28 Feb 2027. |
 | `product_line_status` | `product_id`, `line_key`, `status` (`confirmed` / `provisional`) | Provisional tags are Open Book's call, kept per component. |
-| `disclosure_register` | `autoura_supplier_id`, `supplier_name`, `item`, `show_by_name` (bool), `show_category_price` (bool), `combined_label`, `evidence` (contract clause or written consent), `evidence_file?`, `recorded_by`, `recorded_at` | A supplier line with no register row is treated as combined and blocks approval until the row exists. |
+| `supplier_display` | `autoura_supplier_id`, `show_by_name` (bool, default false), `label?` | Optional, one row per supplier (G18). Without a row the line shows Autoura's label and the rate, unnamed. |
 | `ledgers` | `id`, `product_id`, `window_id`, `pax`, `basis` (`eu` / `other`), `currency` (`EUR` / `GBP` / `USD`), `version` (content hash), `state`, `stale` (bool), `stale_reason?`, `lines` (jsonb, internal), `lines_public` (jsonb, display only), `subtotal`, `fee_rate`, `fee_amount`, `total`, `fx` (jsonb), `autoura_response` (jsonb, as received), `autoura_contract_version`, `built_by`, `built_at`, `approved_by?`, `approved_at?`, `valid_until?`, `withdrawn_reason?`, `withdrawn_at?` | One row per version. See §6 for states. |
 | `quotes` | the ledger snapshot columns + `enquiry_id`, `reference`, `token_hash`, `travellers`, `dates`, `extras`, `notes`, `sent_at?`, `autoura_quote_id?` | Same build and approval rules. Token stored only as a hash. |
 | `enquiries` | as tech spec §5 + `currency_shown`, `country`, `autoura_lead_ref?`, `autoura_sent_at?`, `autoura_error?` | Stored first, then sent to Autoura (§9). |
@@ -180,7 +180,7 @@ All tables: RLS on, `created_at`, `updated_at`, an `audit_log` trigger on every 
 | `alerts` | `id`, `kind`, `subject_id`, `message`, `created_at`, `resolved_at?` | Shown in `/admin`, emailed to operations. |
 | `audit_log` | `table`, `row_id`, `action`, `before`, `after`, `by`, `at` | Append-only: no UPDATE or DELETE for any role. |
 
-**`lines` vs `lines_public`:** `lines` keeps everything Autoura sent (supplier ids and names, rate ids) for audit. `lines_public` is built at approval and holds only what may be shown: for a combined line, the combined label and no supplier name or id. The public site, PDFs, JSON-LD and `llms.txt` read **only** `lines_public` and the totals.
+**`lines` vs `lines_public`:** `lines` keeps everything Autoura sent (supplier ids and names, rate ids) for audit. `lines_public` is made at build and holds only what may be shown: every rate, but no supplier id, and a supplier's name only where `show_by_name` is on. The public site, PDFs, JSON-LD and `llms.txt` read **only** `lines_public` and the totals.
 
 ### 5.1 Row-level security
 
@@ -188,7 +188,7 @@ All tables: RLS on, `created_at`, `updated_at`, an `audit_log` trigger on every 
 |---|---|---|---|---|
 | `ledgers` | none | select all; insert drafts; update only through the `approve_ledger` / `withdraw_ledger` functions | as editor | all (server jobs) |
 | `quotes` | none (the `/quote/[token]` page reads through the server after checking the token) | as ledgers | as ledgers | all |
-| `products`, `product_windows`, `product_line_status`, `disclosure_register` | none | select, insert, update | all | all |
+| `products`, `product_windows`, `product_line_status`, `supplier_display` | none | select, insert, update | all | all |
 | `enquiries` | none (inserted by a server action) | select, update status | all | all |
 | `audit_log` | none | select | select | insert only |
 | `staff` | none | select own | all | all |
@@ -238,7 +238,7 @@ For each pax × window × basis:
 4. `subtotal = Σ amount` (cents).
 5. `fee = round_half_up(subtotal × 13 / 100)` (cents), computed **once**, on the subtotal: `fee = (subtotal_cents × 13 + 50) div 100`.
 6. `total = subtotal + fee`.
-7. Attach: the basis label per line (§6.4), the line status from `product_line_status`, the disclosure treatment from the register, the FX record, Autoura's contract version and the raw response.
+7. Attach: the basis label per line (§6.4), the line status from `product_line_status`, how each supplier is shown, the FX record, Autoura's contract version and the raw response.
 8. Run R1 to R11. Save as `draft` with its content hash and a diff against the current approved version.
 
 ### 6.3 Rounding and currency
@@ -255,7 +255,7 @@ For each pax × window × basis:
 |---|---|---|
 | `entrance_fees` | Government price | Official source link (A2) · Autoura ref `ENT-…` · updated 20 Nov 2026 |
 | `guide_rates`, `transportation_rates`, `tipping_rates`, `airport_staff_rates`, `hotel_staff_rates` | Capital Travel Service operator rate | Autoura ref · updated date |
-| `meal_rates`, `activity_rates`, other supplier tables | Supplier rate (named, with permission) or combined | Autoura ref · updated date; supplier name only if `show_by_name` |
+| `meal_rates`, `activity_rates`, other supplier tables | Supplier rate | Autoura ref · updated date; supplier name only if `show_by_name` |
 
 The Autoura ref is the rate's own service code where it has one, else the first 8 characters of its id.
 
@@ -283,11 +283,11 @@ The Autoura ref is the rate's own service code where it has one, else the first 
 | `superseded` | No. Kept for audit and to reproduce old quotes. |
 | `withdrawn` | No. The page shows the price-withdrawn notice. |
 
-**`valid_until`** = the earliest of: approval date + the validity period (OI-05; proposed 14 days), the end of the travel window, and the earliest `valid_to` of any line.
+**`valid_until`** = the earliest of: approval date + 14 days (G19), the end of the travel window, and the earliest `valid_to` of any line.
 
 **Jobs:**
 
-- **Hourly Autoura check.** For every approved ledger, call A1 with the same parameters and compare the lines (by `line_key`: quantity, unit rate, amount, `rate_updated_at`). Any difference sets `stale` and raises an alert; a failure is recorded in `autoura_checks` and changes nothing.
+- **Hourly Autoura check.** For every approved ledger, call A1 with the same parameters and compare the lines (by `line_key`: quantity, the rate in its original currency, `rate_updated_at`). Exchange-rate moves are ignored (G20). Any other difference sets `stale` and raises an alert; a failure is recorded in `autoura_checks` and changes nothing.
 - **Hourly expiry.** Ledgers past `valid_until` → `withdrawn` (reason "expired"); the product's pages are revalidated.
 - **Daily email** to operations: stale ledgers, ledgers expiring within 3 days, failed checks, and any Autoura failure in the last 24 hours.
 
@@ -325,22 +325,34 @@ The Autoura ref is the rate's own service code where it has one, else the first 
 | R4 | `subtotal + fee_amount = total` | build, approve, render |
 | R5 | `valid_until > now` | approve, render, hourly |
 | R6 | Every converted line names its FX source and date, and the FX date was within the maximum age at build | build, approve, render |
-| R7 | A combined line carries no supplier name or id in `lines_public` (checked against the register and Autoura's supplier names) | build, approve, render |
+| R7 | `lines_public` carries no supplier id, and no supplier name that staff have not chosen to show (G18) | build, approve, render |
 | R8 | Every government line has an official source URL | build, approve, render |
 | R9 | Itinerary products cannot be approved or shown unless `PHASE_B_ITINERARIES` is on | approve, render |
 | R10 | `approved_by` is set and differs from `built_by` | approve, render |
 | R11 | Every line's Autoura validity covers the whole window (lines with no validity: see C18) | build, approve |
 | R12 *(added)* | Autoura reported `margin_applied = false` and `season_premium_applied = false` | build |
 
+**As built (M3, `lib/pricing/`):**
+
+- A failure of R1–R4, R6, R9, R11 or R12 at build refuses the ledger: no draft is saved. R7 and R8 failures are kept with the draft and block its approval, because staff can put them right.
+- `lines_public` is made at build, so the approver sees exactly what will be published. Approval makes it again from the current supplier settings and refuses if it differs.
+- Each quantity is also checked against the group size (per person = travellers, per group = 1, the vehicle seats the group). Lines priced for the wrong group size would otherwise add up perfectly.
+- A guide or vehicle line that names a supplier is labelled a supplier rate, not a Capital rate.
+- Missing validity dates are accepted only for `transportation_rates` and `tipping_rates` (the narrow reading of C18).
+- A line nobody has marked confirmed is provisional.
+- `valid_until` is a date, inclusive, ending at midnight UTC.
+
 The rules are pure functions in one module, shared by the pricing service, the approval function's pre-check, the renderer and the PDF.
 
 ---
 
-## 11. Supplier confidentiality
+## 11. Supplier names and ids
+
+Supplier rates are public (G18). What stays private is who the supplier is, unless staff choose to show the name.
 
 - Supplier names and ids live only in `ledgers.lines`, `quotes.lines` and `autoura_response`, which RLS limits to staff.
 - Everything public (HTML, JSON-LD, PDFs, `llms.txt`, server action responses) is built from `lines_public`.
-- A test renders every page type and PDF with a fixture containing a confidential supplier and fails if its name, id or exact rate appears anywhere in the output.
+- A test renders every page type and PDF with a fixture containing a supplier not shown by name and fails if its name or id appears anywhere in the output.
 
 ---
 
@@ -386,7 +398,7 @@ Unit rates, each converted and rounded half-up: 01 €12.96 (700 ÷ 54 = 12.9629
 
 - **Half-up on the fee:** subtotal €12.50 → fee 1.625 → **€1.63**.
 - **Rounding before multiplying:** line 04 at 6 travellers is 6 × €11.11 = €66.66, not 6 × 11.1111 = €66.67. Autoura's amount must match the first; a response with €66.67 fails R2.
-- **Failures:** one fixture per rule R1 to R12, each changing exactly one value of the 2-traveller US$ ledger (for example, a fee of US$21.07 fails R3; a lunch line named after its supplier while combined fails R7; the same staff id as builder and approver fails R10).
+- **Failures:** one fixture per rule R1 to R12, each changing exactly one value of the 2-traveller US$ ledger (for example, a fee of US$21.07 fails R3; a lunch line naming a supplier who is not shown by name fails R7; the same staff id as builder and approver fails R10).
 
 The arithmetic above was checked with exact decimal arithmetic, not by hand.
 
@@ -394,4 +406,4 @@ The arithmetic above was checked with exact decimal arithmetic, not by hand.
 
 ## 13. Decisions still open for this document
 
-From [`open-items.md`](open-items.md): OI-01 (passport basis and currency), OI-02 (what the operator rate includes), OI-03 (Capital's `rates_currency`), OI-05 (validity period), OI-06 (FX maximum age), OI-11 (tips), plus the owner's yes on A1 to A4 and on C17, C18 and C20.
+From [`open-items.md`](open-items.md): OI-01 (passport basis and currency), OI-02 (what the operator rate includes), OI-03 (Capital's `rates_currency`), OI-06 (FX maximum age), OI-11 (tips), plus the owner's yes on A1 to A4 and on C17, C18 and C20.

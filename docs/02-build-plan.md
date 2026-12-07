@@ -51,7 +51,7 @@ Not built: `/journeys/…`, `/destinations/…`, `/plan/`, any language prefix. 
 | Products | Link to an Autoura tour and tier, group sizes, windows, provisional lines, preview from Autoura |
 | Ledgers | Build all (pax × window × basis) → review drafts with a diff → approve (the other person, 2FA) → withdraw |
 | Stale and expiring | Ledgers Autoura has changed under, or close to expiry, with one-click rebuild |
-| Disclosure register | One row per Autoura supplier used, with evidence |
+| Supplier display | Optional, per Autoura supplier: show by name, replacement label (G18) |
 | Enquiries | Inbox with source, currency, ledger version, Autoura delivery status, "Build quote" |
 | Quotes | Build from A1, approve, send (PDF + private link), sent-to-Autoura status |
 | Alerts and Autoura health | Failed calls, last successful check, contract version |
@@ -153,7 +153,7 @@ Estimates are in working days for me, assuming answers and access arrive when ne
 | 2 | M4 Autoura A1 (+ A2) | The endpoint in Autoura, shown as a diff for approval, with tests | 2 | Owner's yes on A1/A2 |
 | 2 | M5 Ledger component | `Ledger`, `DateStamp`, `StatusTag`, `Notice`, `TravellerSelector`; screenshots at 1440px and 390px | 2 | M3 |
 | 2 | Gate 2 review | Test results, the flow from an Autoura rate to an approved ledger, the ledger at both widths | — | — |
-| 3 | M6 Admin | Products, ledgers, stale and expiring, disclosure register, alerts, audit | 3 | M3 |
+| 3 | M6 Admin | Products, ledgers, stale and expiring, supplier display, alerts, audit | 3 | M3 |
 | 3 | M7 Public pages | All routes in §1.1 and §1.2, components, currency switch, Sanity schemas and studio | 5 | Sanity project, content (OI-21 onwards) |
 | 3 | M8 Enquiries and quotes | Form, Turnstile, honeypot, Autoura webhook, quote build/approve/PDF/token, survey email, A4 proposal | 3 | Email provider, Autoura brand mapping and secret |
 | 3 | M9 Search and AI | JSON-LD, sitemaps, robots, `llms.txt`, metadata, share image, analytics with consent | 2 | Production origin, analytics choice |
