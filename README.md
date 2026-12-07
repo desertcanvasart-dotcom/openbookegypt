@@ -24,6 +24,8 @@ Node 22 (see `.nvmrc`).
 | `npm run lint:copy` | Fails on banned wording in site copy; warns on "cost" |
 | `npm run build` | Production build |
 
+The ledger on made-up figures: http://localhost:3000/preview/ledger (not served when `SITE_ENV=production`).
+
 ## Review tools
 
 | Tool | Version | How it is used |
