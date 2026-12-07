@@ -37,8 +37,8 @@
   --color-current: currentColor;
 
   --font-*: initial;
-  --font-heading: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-instrument-sans-ext), var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale. Headings: sentence case with negative tracking (C4, to confirm). */
   --text-*: initial;
