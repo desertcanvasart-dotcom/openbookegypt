@@ -147,6 +147,7 @@ function toInternalLine(line: AutouraLine, status: LineStatus): InternalLine {
     rateTable: line.rate_table,
     rateId: line.rate_id,
     rateUpdatedAt: line.rate_updated_at,
+    serviceCode: line.service_code,
     label: line.label,
     basis: basisOf(line),
     supplier: line.supplier,

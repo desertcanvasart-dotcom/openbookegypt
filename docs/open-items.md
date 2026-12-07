@@ -8,7 +8,7 @@
 
 | # | Item | Source | Needed by | Status |
 |---|---|---|---|---|
-| OI-06 | **FX maximum age** at build. Proposed: 2 days (as Autoura Publish). | Tech spec §17.2, R6 | Gate 2 | open |
+| OI-06 | **FX maximum age** at build. Proposed: 2 days (as Autoura Publish). An exchange rate Capital sets by hand is dated the day it was set, so with this rule a build is refused once it is more than 2 days old. | Tech spec §17.2, R6 | Gate 2 | open |
 | OI-10 | **Who receives the 13% fee** (split between Travel Digital Era and Capital). Not stated on the site until agreed. | Pilot brief §2, §8 | Gate 3 (copy) | open |
 | OI-11 | **Tips:** a ledger line, or "not included" with a typical amount. | Tech spec §17.5 | Gate 2 | open |
 | OI-12 | **Design-system confirmations:** C4 (headings in sentence case with negative tracking, not uppercase) and C9 (headline and tagline placement). | `00` §4 | Gate 2 | open |
@@ -17,19 +17,19 @@
 | OI-41 | **Visitor country on Railway.** Railway adds no country header. Options: Cloudflare in front of the Railway service (gives `CF-IPCountry`, also a CDN), or an IP-to-country database in middleware. Recommendation: Cloudflare. | `02` §2 | Gate 3 | open |
 | OI-42 | **Pounds at the payment gateway.** The gateway takes € and US$; does it take £? If not, UK quotes are shown in £ but paid in another currency, which the quote must say. | G14 | Gate 3 | open |
 | OI-43 | **Repository visibility.** `desertcanvasart-dotcom/openbookegypt` exists, empty and **public**. Proposed: make it private before the first push (the docs hold commercial terms and Autoura details). | G17 | now | open |
-| OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
+| OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity: vehicles, tips, airport and hotel staff, water), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
 
 ## Autoura
 
 | # | Item | Source | Needed by | Status |
 |---|---|---|---|---|
 | OI-03 | **Capital's `rates_currency`** in Autoura (NULL means EUR, even though the account bills in USD). Check in Capital's settings or let me read it. | `01` §2 | Gate 2 | open |
-| OI-04 | **Live read-only check** against Capital's account once A1 exists (there is no staging environment). | `01` §2 | Gate 2 | open |
+| OI-04 | **Live read-only check** against Capital's account once A1 is live (OI-48; there is no staging environment). | `01` §2 | Gate 2 | open |
 | OI-07 | **The three day tours entered** in Capital's Autoura account with their rates (Giza and Sphinx, Saqqara and Dahshur, Luxor West Bank). Owner will say when done. | G13 | Gate 2 (real fixtures) | blocked (owner) |
 | OI-08 | **Website-lead setup:** a brand mapping `openbookegypt` → Capital's account, and the shared HMAC secret for Open Book. | `01` §3, §9 | Gate 3 | open |
 | OI-09 | **Autoura changes:** A1 (read-only lines endpoint), A2 (`official_url` on entrance fees), A3 (validity on transport and tips, optional), A4 (quote intake, Gate 3). Approved in advance if generic and they change no existing function (G16); each goes to Autoura as a pull request, not merged by me. | `01` §3 | Gate 2 (A1, A2) | answered |
-| OI-47 | **Autoura re-read before A1.** `01` §2 describes Autoura at `f8f15ce` (25 Nov 2026). By 7 Dec 2026 `main` was 310 commits ahead, with changes to the pricing engine (markup by type of service, car cards) and child prices. Re-check §2 and the A1 design first. A1 also has to decide whether to send a rate's service code: `01` §6.4 shows it, the §4.2 contract does not carry it, so lines use the first 8 characters of the rate id. | `01` §2, §4.2, §6.4 | Gate 2 (M4) | open |
-| OI-39 | **Where "water, parking and tolls" lives** in Autoura, if it is a line at all. | `01` §12 | Gate 2 | open |
+| OI-39 | **Parking and tolls in Autoura.** Water is answered: Rates → Fixed costs, per person per sightseeing day, and Capital has to enter its own figure there (Autoura's shared default is not accepted). Parking and tolls have no line of their own that I could find: are they inside Capital's vehicle rates, or should they be a separate line? | `01` §2, §12 | Gate 2 | open |
+| OI-48 | **A1 and A2 go live:** merge [autoura-saas pull request 982](https://github.com/desertcanvasart-dotcom/autoura-saas/pull/982), apply migration 513 in Supabase, switch agents on for Capital if they are not, and make a token with `rates:read` and `rates:cost:read` only. The token goes into `.env.local`, never in chat, and expires after 90 days: who replaces it? | `01` §3, §4.1 | Gate 2 | blocked (owner) |
 
 ## Accounts and access
 
@@ -85,3 +85,4 @@
 | OI-05, OI-45 | Price validity | 14 days, counted from approval (G19) | 7 Dec 2026 |
 | OI-33, OI-44 | Supplier permissions and disclosure register | Not needed: supplier rates are shown, the owner controls them (G18) | 7 Dec 2026 |
 | OI-46 | Exchange-rate moves on approved prices | Ignored; only rate changes are flagged (G20) | 7 Dec 2026 |
+| OI-47 | Autoura re-read before A1 | Done at `c29ac3c`; the differences are in `01` §2. A1 sends the rate's service code, and the ledger shows it as the reference | 7 Dec 2026 |

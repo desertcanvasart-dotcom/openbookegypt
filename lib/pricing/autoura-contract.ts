@@ -28,6 +28,7 @@ export const TABLES_BY_KIND = {
   tipping: ['tipping_rates'],
   activity: ['activity_rates'],
   assistance: ['airport_staff_rates', 'hotel_staff_rates'],
+  water: ['fixed_daily_costs'],
 } as const
 
 export const rateTableSchema = z.enum([
@@ -39,6 +40,7 @@ export const rateTableSchema = z.enum([
   'activity_rates',
   'airport_staff_rates',
   'hotel_staff_rates',
+  'fixed_daily_costs',
 ])
 
 export const fxSchema = z.strictObject({
@@ -53,10 +55,13 @@ export const fxSchema = z.strictObject({
 export const autouraLineSchema = z
   .strictObject({
     line_key: text,
-    kind: z.enum(['entrance', 'guide', 'transport', 'meal', 'tipping', 'activity', 'assistance']),
+    day_number: z.int().positive(),
+    kind: z.enum(['entrance', 'guide', 'transport', 'meal', 'tipping', 'activity', 'assistance', 'water']),
     rate_table: rateTableSchema,
     rate_id: z.guid(),
+    // Autoura may send null; a rate with no date cannot be stamped, so it is refused.
     rate_updated_at: timestamp,
+    service_code: text.nullable(),
     label: text,
     supplier: z.strictObject({ id: z.guid(), name: text }).nullable(),
     quantity_rule: quantityRuleSchema,
@@ -86,7 +91,7 @@ export const linesResponseSchema = z.strictObject({
   contract_version: z.literal(CONTRACT_VERSION),
   generated_at: timestamp,
   company: z.strictObject({ id: z.guid(), name: text }),
-  tour: z.strictObject({ id: z.guid(), name: text, updated_at: timestamp }),
+  tour: z.strictObject({ id: z.guid(), name: text, updated_at: timestamp.nullable() }),
   request: z.strictObject({
     tier: text,
     pax: z.int().min(MIN_PAX).max(MAX_PAX),

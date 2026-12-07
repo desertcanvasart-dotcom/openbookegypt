@@ -36,6 +36,7 @@ describe('what a build refuses', () => {
   it.each<[string, (r: FixtureResponse) => void, RegExp]>([
     ['an unknown field', (r) => Object.assign(r, { house_margin: '25' }), /house_margin/],
     ['a missing field', (r) => Reflect.deleteProperty(r.lines[0]!, 'rate_id'), /rate_id/],
+    ['a rate with no date', (r) => (r.lines[0]!.rate_updated_at = null), /rate_updated_at/],
     ['money as a number', (r) => Object.assign(r.lines[0]!, { amount: 28 }), /amount/],
     ['another contract version', (r) => (r.contract_version = 2), /contract_version/],
     ['an unpriced component', (r) => Object.assign(r, { complete: false, holes: [{ kind: 'meal', message: 'No lunch rate in Giza.' }] }), /No lunch rate in Giza/],
@@ -73,6 +74,27 @@ it('accepts an entrance that is free', () => {
   const body = responseFor(2, 'USD')
   Object.assign(body.lines[0]!, { original: { currency: 'EGP', unit_rate: '0.00' }, unit_rate: '0.00', amount: '0.00' })
   expect(draftFor(2, 'USD', { body }).subtotalCents).toBe(13400)
+})
+
+it('accepts water from Fixed costs, which has no validity dates, as an operator rate', () => {
+  const body = responseFor(2, 'USD')
+  Object.assign(body.lines[4]!, {
+    kind: 'water',
+    rate_table: 'fixed_daily_costs',
+    label: 'Bottled water',
+    supplier: null,
+    quantity_rule: 'per_person',
+    quantity: 2,
+    amount: '10.00',
+    valid_from: null,
+    valid_to: null,
+  })
+  const draft = draftFor(2, 'USD', { body })
+  expect(draft.linesPublic[4]).toMatchObject({ label: 'Bottled water', basis: 'capital', amountCents: 1000 })
+})
+
+it("refers to a rate by its service code, else by the start of its id", () => {
+  expect(draftFor().linesPublic.slice(0, 2).map((l) => l.reference)).toEqual(['ENT-FIXTURE', 'a0000002'])
 })
 
 it('marks a component provisional until staff confirm it', () => {

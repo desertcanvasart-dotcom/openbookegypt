@@ -146,7 +146,13 @@ export function r10TwoPeople(builtBy: string, approvedBy: string | null): Findin
 }
 
 /** Autoura keeps no validity dates for these tables (C18, proposed): valid until they change. */
-const NO_VALIDITY_TABLES: readonly string[] = ['transportation_rates', 'tipping_rates']
+const NO_VALIDITY_TABLES: readonly string[] = [
+  'transportation_rates',
+  'tipping_rates',
+  'airport_staff_rates',
+  'hotel_staff_rates',
+  'fixed_daily_costs',
+]
 
 export function r11HasValidity(lines: readonly InternalLine[]): Finding[] {
   return lines

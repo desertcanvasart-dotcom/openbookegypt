@@ -26,7 +26,7 @@ export function toPublicLines(lines: readonly InternalLine[], displays: Supplier
       unitRateCents: line.unitRateCents,
       amountCents: line.amountCents,
       status: line.status,
-      reference: line.rateId.slice(0, 8),
+      reference: line.serviceCode ?? line.rateId.slice(0, 8),
       rateUpdatedAt: line.rateUpdatedAt,
       officialUrl: line.officialUrl,
       validFrom: line.validFrom,

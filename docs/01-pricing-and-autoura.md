@@ -1,6 +1,6 @@
 # 01 · Pricing and Autoura
 
-*Gate 1 deliverable. Written 27 Nov 2026. Design only: nothing here has been built, and every change to Autoura listed in §3 needs the owner's yes before any code is written.*
+*Gate 1 deliverable. Written 27 Nov 2026, updated 7 Dec 2026. The pricing service (§6, §10) is built except the parts that need the database. A1 and A2 are built and wait for the owner to merge them in [autoura-saas pull request 982](https://github.com/desertcanvasart-dotcom/autoura-saas/pull/982); §4 describes them as built.*
 
 How a rate travels from Autoura to an approved, frozen ledger, and what happens when Autoura changes a rate, returns something unexpected, or cannot be reached.
 
@@ -39,7 +39,15 @@ Four rules hold throughout:
 
 ## 2. What Autoura has today
 
-Read from the Autoura code (`main` at `f8f15ce`, 25 Nov 2026). The code shows the structure; it does not show Capital's actual data.
+Read from the Autoura code (`main` at `f8f15ce`, 25 Nov 2026), and re-read for A1 at `c29ac3c` (7 Dec 2026). The code shows the structure; it does not show Capital's actual data.
+
+**What the second reading changed:**
+
+- Autoura now has a general API for agents (`/api/v1`) with its own tokens, permissions and call limit. A1 is one more read-only call in it, so no new key system was needed.
+- Water is priced by the engine on its own, per person per sightseeing day, from Rates → Fixed costs (`fixed_daily_costs`). Autoura has a shared default of 2.00; A1 reports that as a hole, because it is not the company's own rate.
+- Autoura's quotes round meals to whole units. A1 sends the rate exactly as typed.
+- The engine also marks a tour incomplete when a *larger* group has no vehicle rate. A1 counts only gaps that affect the group size asked for.
+- Airport staff, hotel staff and fixed-cost rates have no validity dates either (C18).
 
 | Topic | What exists | Consequence for Open Book |
 |---|---|---|
@@ -62,14 +70,14 @@ Read from the Autoura code (`main` at `f8f15ce`, 25 Nov 2026). The code shows th
 
 ---
 
-## 3. Proposed Autoura changes (each needs the owner's yes)
+## 3. Autoura changes
 
 The owner approved in advance (G16) any change that is **generic** (usable by any company on Autoura, not built only for Capital) and that does **not contradict, delete or change** a function already in use. Every change below is designed to that rule: new routes and new nullable columns only. Each goes to Autoura as a pull request for review; I do not merge it.
 
 | # | Change | Why | Size |
 |---|---|---|---|
-| **A1** | A read-only endpoint returning a tour's lines before margin, for one traveller count, travel window, passport basis and currency (§4). Generic: any company can issue itself a key in its settings; the key opens only that company's data. Stored only as a hash, like the Publish feed key. | Approved in principle (G2). | One route, one pure function around the existing engine, tests. No table changes. |
-| **A2** | A nullable `official_url` column on `entrance_fees`, with an input in the rate form, returned by A1. | R8: every government line must link to its official source. | One migration, one form field. |
+| **A1** | A read-only endpoint returning a tour's lines before margin, for one traveller count, travel window, passport basis and currency (§4). Generic: any company can use it with a token from its own settings, which opens only that company's data. | Approved in principle (G2). | **Built, awaiting merge** ([autoura-saas pull request 982](https://github.com/desertcanvasart-dotcom/autoura-saas/pull/982)). One route; the engine can now name the rate row behind each line, off unless asked for. No table changes. |
+| **A2** | A nullable `official_url` column on `entrance_fees`, with an input in the rate form, returned by A1. | R8: every government line must link to its official source. | **Built, awaiting merge** (same pull request). Migration 513, applied by hand; a form field and a CSV column. |
 | **A3** *(optional)* | `rate_valid_from` / `rate_valid_to` on `transportation_rates` and `tipping_rates`. | R11 for vehicles and tips. Alternative in C18: no change, the ledger expiry caps the risk. | One migration, form fields, engine read. |
 | **A4** *(later, Gate 3)* | An HMAC-signed route that files an approved Open Book quote as an Autoura `b2c_quotes` row (status "accepted by Open Book", lines in `cost_breakdown`, `margin_percent = 13`), so the booking starts from it. | G5. | One route, tests. Proposed in detail at Gate 3. |
 
@@ -77,27 +85,32 @@ The owner approved in advance (G16) any change that is **generic** (usable by an
 
 - the three day tours in Capital's account, with their rates;
 - a `concierge_brand_mappings` row mapping the brand key `openbookegypt` to Capital's account, and the HMAC secret shared with Open Book;
-- an official source link for each entrance fee used, once A2 exists.
+- an official source link for each entrance fee used, once A2 is merged and migration 513 applied;
+- validity dates covering the travel window on every entrance fee, guide, meal and activity rate used (R11);
+- Capital's own water figure in Rates → Fixed costs;
+- agents switched on for Capital, and a token for Open Book (§4.1).
 
 ---
 
-## 4. Data contract: A1 (proposed)
+## 4. Data contract: A1
 
 ### 4.1 Request
 
 ```
-GET /api/openbook/v1/lines
-      ?tour=<Autoura tour template id>
-      &tier=<tier key>                  the tier the product is sold at
-      &pax=<1..6>
+GET /api/v1/rates/tours/<Autoura tour template id>/lines
+      ?tier=<tier key>                  the tier the product is sold at
+      &pax=<1..6>                        Autoura accepts up to 100
       &from=<YYYY-MM-DD>&to=<YYYY-MM-DD> the travel window
       &basis=eu|other                    passport basis (OI-01)
       &currency=USD|EUR|GBP              the ledger currency
-Authorization: Bearer obk_<secret>       server to server only
-X-Contract-Version: 1
+Authorization: Bearer aut_agent_<secret> server to server only
 ```
 
+The token is made in Autoura by an owner or admin (Settings › AI agents), with the permissions `rates:read` and `rates:cost:read` and nothing else. It is shown once and **expires after 90 days**, so it has to be replaced before then. One token may make 120 calls a minute. Any parameter not listed is refused.
+
 ### 4.2 Response (200)
+
+Everything below is inside `data`: `{ "data": { … } }`.
 
 ```jsonc
 {
@@ -107,23 +120,25 @@ X-Contract-Version: 1
   "tour": { "id": "…", "name": "Giza and Sphinx", "updated_at": "…" },
   "request": { "tier": "standard", "pax": 2, "from": "2026-12-01", "to": "2027-02-28", "basis": "other", "currency": "USD" },
   "complete": true,              // false ⇒ Open Book refuses to build
-  "holes": [],                   // the engine's own holes, verbatim
+  "holes": [],                   // what could not be stated: { "message": "…", "day_number": 1 }
   "margin_applied": false,       // MUST be false; Open Book rejects anything else
   "season_premium_applied": false,
   "lines": [
     {
       "line_key": "d1-entrance-<rate id>",   // stable across calls for the same component
-      "kind": "entrance",                     // entrance | guide | transport | meal | tipping | activity | assistance
+      "day_number": 1,
+      "kind": "entrance",                     // entrance | guide | transport | meal | tipping | activity | assistance | water
       "rate_table": "entrance_fees",
       "rate_id": "uuid",
-      "rate_updated_at": "2026-11-20T10:02:00Z",
+      "rate_updated_at": "2026-11-20T10:02:00Z",  // null if Autoura has none ⇒ Open Book refuses
+      "service_code": "ENT-…",                // the rate's own code, or null
       "label": "Giza plateau entry",
       "supplier": { "id": "uuid", "name": "…" } ,  // null for Capital's own and government lines
       "quantity_rule": "per_person",          // per_person | per_group | per_vehicle | per_unit
       "quantity": 2,
       "vehicle": null,                        // e.g. { "type": "sedan", "capacity_min": 1, "capacity_max": 2 }
       "original": { "currency": "EGP", "unit_rate": "700.00" },
-      "fx": { "from": "EGP", "to": "USD", "rate": "0.02000000", "source": "ExchangeRate-API", "rate_date": "2026-12-01", "set_by": null },
+      "fx": { "from": "EGP", "to": "USD", "rate": "0.020000000000", "source": "ExchangeRate-API", "rate_date": "2026-12-01", "set_by": null },
       "unit_rate": "14.00",                   // in the ledger currency, half-up to the cent
       "amount": "28.00",                      // quantity × unit_rate, exact
       "valid_from": "2026-01-01", "valid_to": "2026-12-31",  // null where Autoura has none (C18)
@@ -137,15 +152,18 @@ X-Contract-Version: 1
 - `unit_rate` is the original rate converted with the stated FX rate and rounded half-up to the cent. `amount` is `quantity × unit_rate` with no further rounding. Open Book checks both (R2).
 - No subtotal, fee or total is sent. Open Book computes them.
 - No margin, no seasonal premium, no tour-leader add-on, no optional extras.
+- Errors are `{ "error": { "code": "…", "message": "…" } }`.
+- **Holes** (`complete: false`), besides a missing rate: hotel nights, cruises, tickets and land packages (not itemised by A1 yet, so Phase B needs more work there); a guide priced from the roster instead of a guide rate; water with no figure of the company's own; a missing exchange rate; a vehicle with no capacity; a rate with more than two decimals; a rate that changed during the call.
+- `fx.rate_date` is the day the feed was read, or, where the company set its own exchange rate, the day it was set. That can be older than the maximum age (OI-06).
 
 ### 4.3 Errors
 
 | Status | Meaning | Open Book does |
 |---|---|---|
-| 401 / 403 | Bad or revoked key | Build fails; alert "Autoura key rejected". |
-| 404 | Unknown tour or tier | Build fails, names the product. |
-| 409 | `X-Contract-Version` not supported | Build fails; alert "Autoura contract changed". |
-| 422 | Bad parameters (pax, dates, basis, currency) | Build fails with Autoura's message. |
+| 400 | Bad id or parameters | Build fails with Autoura's message. |
+| 401 / 403 | Bad, expired or revoked token, a missing permission, or agents switched off for the company | Build fails; alert "Autoura key rejected", with Autoura's reason. |
+| 404 | Unknown tour or tier | Build fails with Autoura's message. |
+| 429 | More than 120 calls in a minute | Build fails; try again in a minute. |
 | 200 with `complete: false` | A rate is missing or fuzzy | Build fails and lists the holes, so Capital knows what to add in Autoura. |
 | 5xx, timeout (10 s), invalid JSON, schema mismatch | Autoura unreachable or unexpected | Build fails; nothing changes on the site (§8). |
 
@@ -254,7 +272,7 @@ For each pax × window × basis:
 | Autoura table | Basis shown | Reference shown under the line |
 |---|---|---|
 | `entrance_fees` | Government price | Official source link (A2) · Autoura ref `ENT-…` · updated 20 Nov 2026 |
-| `guide_rates`, `transportation_rates`, `tipping_rates`, `airport_staff_rates`, `hotel_staff_rates` | Capital Travel Service operator rate | Autoura ref · updated date |
+| `guide_rates`, `transportation_rates`, `tipping_rates`, `airport_staff_rates`, `hotel_staff_rates`, `fixed_daily_costs` (water) | Capital Travel Service operator rate | Autoura ref · updated date |
 | `meal_rates`, `activity_rates`, other supplier tables | Supplier rate | Autoura ref · updated date; supplier name only if `show_by_name` |
 
 The Autoura ref is the rate's own service code where it has one, else the first 8 characters of its id.
@@ -338,7 +356,7 @@ The Autoura ref is the rate's own service code where it has one, else the first 
 - `lines_public` is made at build, so the approver sees exactly what will be published. Approval makes it again from the current supplier settings and refuses if it differs.
 - Each quantity is also checked against the group size (per person = travellers, per group = 1, the vehicle seats the group). Lines priced for the wrong group size would otherwise add up perfectly.
 - A guide or vehicle line that names a supplier is labelled a supplier rate, not a Capital rate.
-- Missing validity dates are accepted only for `transportation_rates` and `tipping_rates` (the narrow reading of C18).
+- Missing validity dates are accepted only for the tables where Autoura keeps none: `transportation_rates`, `tipping_rates`, `airport_staff_rates`, `hotel_staff_rates` and `fixed_daily_costs` (C18, proposed).
 - A line nobody has marked confirmed is provisional.
 - `valid_until` is a date, inclusive, ending at midnight UTC.
 
@@ -372,7 +390,7 @@ Supplier rates are public (G18). What stays private is who the supplier is, unle
 | 02 Egyptologist guide, full day | `guide_rates` | per group | USD 60.00 |
 | 03 Private vehicle and driver | `transportation_rates` | per vehicle: sedan for 1–2, minivan for 3–7 | USD 45.00 / USD 65.00 |
 | 04 Lunch | `meal_rates` | per person | EGP 600.00 |
-| 05 Water, parking and tolls | to confirm where Capital keeps it in Autoura | per group | EGP 250.00 |
+| 05 Water, parking and tolls | water is `fixed_daily_costs`, per person; parking and tolls to confirm (OI-39) | per group | EGP 250.00 |
 
 ### 12.1 US$ ledgers (basis `other`)
 

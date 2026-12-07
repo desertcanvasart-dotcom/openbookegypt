@@ -73,10 +73,12 @@ export function responseFor(pax: number, currency: 'EUR' | 'USD') {
     const rate = rates[original.currency]
     return {
       line_key: key as string,
+      day_number: 1,
       kind,
       rate_table: table,
       rate_id: `a000000${n}-0000-4000-8000-000000000000`,
-      rate_updated_at: '2026-11-20T10:02:00Z',
+      rate_updated_at: '2026-11-20T10:02:00Z' as string | null,
+      service_code: null as string | null,
       label,
       supplier: null as { id: string; name: string } | null,
       quantity_rule: rule,
@@ -98,7 +100,7 @@ export function responseFor(pax: number, currency: 'EUR' | 'USD') {
     contract_version: 1,
     generated_at: '2026-12-01T09:14:03Z',
     company: { id: '30000000-0000-4000-8000-000000000001', name: 'Fixture Operator' },
-    tour: { id: tour, name: 'Giza and Sphinx', updated_at: '2026-11-20T10:02:00Z' },
+    tour: { id: tour, name: 'Giza and Sphinx', updated_at: '2026-11-20T10:02:00Z' as string | null },
     request,
     complete: true,
     holes: [] as { message: string }[],
@@ -107,6 +109,7 @@ export function responseFor(pax: number, currency: 'EUR' | 'USD') {
     lines: [
       line(1, 'entry', 'entrance', 'entrance_fees', 'Giza plateau entry', 'per_person', { currency: 'EGP', unit_rate: '700.00' }, unit.entry, {
         official_url: 'https://tickets.example/giza',
+        service_code: 'ENT-FIXTURE',
       }),
       line(2, 'guide', 'guide', 'guide_rates', 'Egyptologist guide, full day', 'per_group', { currency: 'USD', unit_rate: '60.00' }, unit.guide),
       line(
@@ -127,7 +130,7 @@ export function responseFor(pax: number, currency: 'EUR' | 'USD') {
       line(4, 'lunch', 'meal', 'meal_rates', 'Lunch at Fixture Garden Restaurant', 'per_person', { currency: 'EGP', unit_rate: '600.00' }, unit.lunch, {
         supplier: LUNCH_SUPPLIER,
       }),
-      // Where Capital keeps this in Autoura is still open (OI-39).
+      // Autoura prices water on its own, per person; parking and tolls are still open (OI-39).
       line(5, 'extras', 'activity', 'activity_rates', 'Water, parking and tolls', 'per_group', { currency: 'EGP', unit_rate: '250.00' }, unit.extras, {
         supplier: EXTRAS_SUPPLIER,
       }),
