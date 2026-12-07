@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAutouraClient } from '../autoura-client'
 import { requestFor } from './fixtures'
 
-const KEY = 'obk_fixture'
+const KEY = 'aut_agent_fixture'
 const request = requestFor(2, 'USD')
 
 function client(send: typeof fetch, timeoutMs?: number) {
@@ -10,35 +10,35 @@ function client(send: typeof fetch, timeoutMs?: number) {
 }
 
 it('asks for exactly one ledger, with the key in the header only', async () => {
-  const send = vi.fn<typeof fetch>(async () => Response.json({ hello: 1 }))
+  const send = vi.fn<typeof fetch>(async () => Response.json({ data: { hello: 1 } }))
   expect(await client(send)(request)).toEqual({ ok: true, body: { hello: 1 } })
   const [url, init] = send.mock.calls[0]!
   expect(String(url)).toBe(
-    `https://autoura.example/api/openbook/v1/lines?tour=${request.tour}&tier=standard&pax=2&from=2026-12-01&to=2027-02-28&basis=other&currency=USD`,
+    `https://autoura.example/api/v1/rates/tours/${request.tour}/lines?tier=standard&pax=2&from=2026-12-01&to=2027-02-28&basis=other&currency=USD`,
   )
-  expect(init).toMatchObject({ redirect: 'error', cache: 'no-store', headers: { Authorization: `Bearer ${KEY}`, 'X-Contract-Version': '1' } })
+  expect(init).toMatchObject({ redirect: 'error', cache: 'no-store', headers: { Authorization: `Bearer ${KEY}` } })
 })
 
 describe('failures', () => {
   it.each([
+    [400, 'bad_request'],
     [401, 'key_rejected'],
     [403, 'key_rejected'],
     [404, 'not_found'],
-    [409, 'contract_changed'],
-    [422, 'bad_request'],
+    [429, 'rate_limited'],
     [500, 'unreachable'],
     [503, 'unreachable'],
     [204, 'unexpected'],
-    [429, 'unexpected'],
+    [409, 'unexpected'],
   ])('status %i is %s', async (status, kind) => {
-    const body = status === 204 ? null : JSON.stringify({ error: 'pax must be 1 to 6' })
+    const body = status === 204 ? null : JSON.stringify({ error: { code: 'any', message: 'Reason from Autoura.' } })
     const result = await client(async () => new Response(body, { status }))(request)
     expect(result).toMatchObject({ ok: false, kind })
-    if (status === 422) expect(result).toMatchObject({ message: expect.stringContaining('pax must be 1 to 6') })
+    if ([400, 401, 403, 404, 503].includes(status)) expect(result).toMatchObject({ message: expect.stringContaining('Reason from Autoura.') })
   })
 
-  it('reports invalid JSON', async () => {
-    expect(await client(async () => new Response('<html>'))(request)).toMatchObject({ ok: false, kind: 'unexpected' })
+  it.each(['<html>', 'null', '{}', '{"lines":[]}'])('reports an answer with no data: %s', async (raw) => {
+    expect(await client(async () => new Response(raw))(request)).toMatchObject({ ok: false, kind: 'unexpected' })
   })
 
   it('reports a network error without repeating its details', async () => {

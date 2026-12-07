@@ -58,6 +58,7 @@ export interface InternalLine {
   rateTable: RateTable
   rateId: string
   rateUpdatedAt: string
+  serviceCode: string | null
   label: string
   basis: LineBasis
   supplier: { id: string; name: string } | null
