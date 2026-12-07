@@ -95,8 +95,8 @@ From the design system, built natively with the `obe-` class prefix and the toke
 
 | Component | Notes for this build |
 |---|---|
-| `Ledger` | Renders `lines_public` + totals of one approved snapshot; re-runs R1–R12; renders the price-withdrawn Notice on any failure. Line numbers, basis line, DateStamp, fee row on `violet-soft`, double rule, footer (FX source and date, Autoura line references, ledger reference and version, the operator-rate sentence per OI-02). Basis folds under the label below 560px. |
-| `TravellerSelector` | Native radio group 1–6. Without JavaScript, each cell is a link to `?pax=N` (canonical unchanged); with JavaScript it swaps between ledgers already in the HTML. Never recalculates. |
+| `Ledger` | Renders `lines_public` + totals of one approved snapshot; re-runs R1–R12; renders the price-withdrawn Notice on any failure. Line numbers, basis line, DateStamp, fee row on `violet-soft`, double rule, footer (FX rate, source and date, ledger version, the operator-rate sentence per OI-02). Each line's Autoura reference and updated date sit in its Basis cell (`01` §6.4). Basis folds under the label below 560px. *Built (M5)*; see it on made-up figures at `/preview/ledger`, which production does not serve. |
+| `TravellerSelector` | Native radio group 1–6. *As built (M5):* every size's ledger is in the HTML and CSS shows the one selected, so it works without JavaScript and needs no `?pax=N` links. Never recalculates. |
 | `Spread`, `RuledHeading`, `DateStamp`, `LeaderList`, `DayLine` | As specified. |
 | `Button`, `StatusTag`, `Notice`, `Field`, `KeyFacts`, `TourCard` | As specified. |
 | `SiteHeader`, `SiteFooter` | Footer legal line per C2 and OI-02. No Journeys link. |

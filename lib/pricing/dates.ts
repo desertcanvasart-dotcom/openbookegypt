@@ -13,3 +13,11 @@ export function addDays(date: string, days: number): string {
 export function earliest(dates: readonly [string, ...string[]]): string {
   return dates.reduce((a, b) => (b < a ? b : a))
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "2026-11-09" → "9 Nov 2026", the only way a date is written on the site. */
+export function formatDate(date: string): string {
+  const [year, month, day] = date.split('-')
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`
+}

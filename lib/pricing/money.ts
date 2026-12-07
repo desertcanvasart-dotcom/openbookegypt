@@ -47,10 +47,13 @@ export function feeOn(subtotalCents: number): number {
   return (scaled - (scaled % 100)) / 100
 }
 
-const SYMBOL: Record<LedgerCurrency, string> = { EUR: '€', GBP: '£', USD: 'US$' }
+/** A rate's own currency before conversion, as well as the three ledger currencies. */
+export type RateCurrency = LedgerCurrency | 'EGP'
 
-/** The one shared formatter: €1,284.00 · £1,284.00 · US$1,284.00. */
-export function formatMoney(cents: number, currency: LedgerCurrency): string {
+const SYMBOL: Record<RateCurrency, string> = { EUR: '€', GBP: '£', USD: 'US$', EGP: 'EGP\u00a0' }
+
+/** The one shared formatter: €1,284.00 · £1,284.00 · US$1,284.00 · EGP 700.00. */
+export function formatMoney(cents: number, currency: RateCurrency): string {
   const digits = String(safe(cents)).padStart(3, '0')
   const whole = digits.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ',')
   return `${SYMBOL[currency]}${whole}.${digits.slice(-2)}`

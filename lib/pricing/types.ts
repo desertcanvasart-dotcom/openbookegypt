@@ -7,6 +7,7 @@ import {
   type LinesResponse,
   type RateTable,
 } from './autoura-contract'
+import type { RateCurrency } from './money'
 
 export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'R8' | 'R9' | 'R10' | 'R11' | 'R12'
 
@@ -65,7 +66,7 @@ export interface InternalLine {
   quantityRule: z.infer<typeof quantityRuleSchema>
   quantity: number
   vehicle: { type: string; capacityMin: number; capacityMax: number } | null
-  original: { currency: string; unitRateCents: number }
+  original: { currency: RateCurrency; unitRateCents: number }
   fx: FxRecord | null
   unitRateCents: number
   amountCents: number
@@ -86,7 +87,7 @@ export const publicLineSchema = z.strictObject({
   quantityRule: quantityRuleSchema,
   quantity: z.int().positive(),
   vehicleType: z.string().min(1).nullable(),
-  original: z.strictObject({ currency: z.string().min(1), unitRateCents: cents }),
+  original: z.strictObject({ currency: fxSchema.shape.from, unitRateCents: cents }),
   fx: fxRecordSchema.nullable(),
   unitRateCents: cents,
   amountCents: cents,

@@ -23,6 +23,7 @@
 - `CLAUDE.md` with the project rules.
 - **M3 Pricing service** (`lib/pricing/`), the parts that need no database: cents arithmetic and the shared money formatter, the A1 response schema and client, ledger build, public lines (`lines_public`), rules R1–R12, approval checks, the display gate and the comparison with Autoura. Tests reproduce `01` §12 to the cent and break every rule. The figures are the made-up ones; no real Autoura answer has been read yet.
 - **M4 Autoura endpoint A1 and official link A2**: built and proposed in [autoura-saas pull request 982](https://github.com/desertcanvasart-dotcom/autoura-saas/pull/982), **not merged**. Open Book's client and contract match it: nine answers produced by the endpoint's own code from made-up rates (1, 2 and 6 travellers in €, £ and US$) were read and built without a refusal. Not yet tried with a real token or Capital's rates.
+- **M5 Ledger component** (`components/`): `Ledger`, `DateStamp`, `StatusTag`, `Notice`, `TravellerSelector`, with tests, on the made-up figures at `/preview/ledger`. Checked at 1440px and 390px, by keyboard and without JavaScript. The Impeccable detector found nothing to fix: it dislikes Inter (required by the design system) and dates that repeat because the fixture's dates coincide.
 
 ## Waiting on the owner
 
@@ -35,10 +36,10 @@
 
 1. **Live check of A1** (OI-04) once OI-48 and the tours are done, then replace the made-up figures.
 2. **M2 Database** once `.env.local` has the Supabase keys: schema, RLS, the two-person approval functions and triggers, audit log, migrations. Then the parts of M3 that need it: saving ledgers, the hourly check and expiry jobs, alerts and the daily email.
-3. **M5 Ledger component** (can start now on the fixtures), then the Gate 2 review: test results, the flow from an Autoura rate to an approved ledger, and the ledger at 1440px and 390px (with an Impeccable audit as a report).
+3. **Gate 2 review**: the ledger at both widths (OI-49), test results, and the flow from an Autoura rate to an approved ledger, which needs M2 and the live check.
 
 ## Notes for whoever resumes
 
 - The Autoura code was read from a temporary clone; clone `desertcanvasart-dotcom/autoura-saas` again before changing it. Its CI uses Node 22; on Node 20 one of its tests (`job-runs-outcome`) fails, on `main` too.
-- Branches build on each other: `m4-autoura-endpoint` starts from `m3-pricing-service` (pull request 1).
+- Branches build on each other: `m4-autoura-endpoint` starts from `m3-pricing-service` (pull request 1), and `m5-ledger` from `m4-autoura-endpoint` (pull request 3).
 - Ask before pushing each commit; the owner has approved every push so far, one at a time.

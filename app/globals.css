@@ -181,6 +181,22 @@
   }
 }
 
+/*
+ * TravellerSelector: the checked radio shows its own group size's prices and
+ * hides the others. No script. A browser without :has() ignores these rules
+ * and shows every size, each stating its own number of travellers.
+ */
+@layer components {
+  .obe-sizes:has(input[value='1']:checked) [data-pax]:not([data-pax='1']),
+  .obe-sizes:has(input[value='2']:checked) [data-pax]:not([data-pax='2']),
+  .obe-sizes:has(input[value='3']:checked) [data-pax]:not([data-pax='3']),
+  .obe-sizes:has(input[value='4']:checked) [data-pax]:not([data-pax='4']),
+  .obe-sizes:has(input[value='5']:checked) [data-pax]:not([data-pax='5']),
+  .obe-sizes:has(input[value='6']:checked) [data-pax]:not([data-pax='6']) {
+    display: none;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

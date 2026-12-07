@@ -13,10 +13,11 @@
 | OI-11 | **Tips:** a ledger line, or "not included" with a typical amount. | Tech spec §17.5 | Gate 2 | open |
 | OI-12 | **Design-system confirmations:** C4 (headings in sentence case with negative tracking, not uppercase) and C9 (headline and tagline placement). | `00` §4 | Gate 2 | open |
 | OI-19 | **Training-crawler policy** (GPTBot, ClaudeBot, Google-Extended, CCBot): allow or block. Search crawlers are allowed either way. | AI-readability §7 | Gate 3 | open |
-| OI-20 | **Icon set:** Lucide at 1.75 stroke, as the design system recommends. | Design system "Iconography" | Gate 2 | open |
+| OI-20 | **Icon set:** Lucide at 1.75 stroke, as the design system recommends. Until confirmed, the six icons needed so far are plain shapes drawn in `components/icon.tsx`; nothing was installed. | Design system "Iconography" | Gate 2 | open |
 | OI-41 | **Visitor country on Railway.** Railway adds no country header. Options: Cloudflare in front of the Railway service (gives `CF-IPCountry`, also a CDN), or an IP-to-country database in middleware. Recommendation: Cloudflare. | `02` §2 | Gate 3 | open |
 | OI-42 | **Pounds at the payment gateway.** The gateway takes € and US$; does it take £? If not, UK quotes are shown in £ but paid in another currency, which the quote must say. | G14 | Gate 3 | open |
 | OI-43 | **Repository visibility.** `desertcanvasart-dotcom/openbookegypt` exists, empty and **public**. Proposed: make it private before the first push (the docs hold commercial terms and Autoura details). | G17 | now | open |
+| OI-49 | **Ledger details to confirm** (built as proposed, on made-up figures): "Priced" shows the approval date, the day the 14 days start; the passport basis is stated as "Rates for EU passports" or "Rates for non-EU passports"; the ledger is identified by the first 8 characters of its version, since no reference format is decided; "Payment processing included" comes from the design system and has to be true at the payment gateway (OI-26). | Design system "Ledger" | Gate 2 review | open |
 | OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity: vehicles, tips, airport and hotel staff, water), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
 
 ## Autoura
