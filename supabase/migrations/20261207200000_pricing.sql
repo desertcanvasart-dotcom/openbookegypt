@@ -236,6 +236,11 @@ begin
     if old.blockers <> '[]'::jsonb then
       raise exception 'This draft has open problems. Put them right and build it again.';
     end if;
+    -- G21, DRAFT_MAX_AGE_DAYS in lib/pricing/config.ts. The 14 days start at
+    -- approval, so an old draft would put old rates on the site.
+    if old.built_at < now() - interval '48 hours' then
+      raise exception 'This draft is more than 2 days old. Build it again.';
+    end if;
     if old.product_type <> 'day_tour' then
       raise exception 'R9: itineraries are not open yet.';
     end if;

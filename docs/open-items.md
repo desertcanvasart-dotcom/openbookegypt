@@ -18,7 +18,6 @@
 | OI-42 | **Pounds at the payment gateway.** The gateway takes € and US$; does it take £? If not, UK quotes are shown in £ but paid in another currency, which the quote must say. | G14 | Gate 3 | open |
 | OI-43 | **Repository visibility.** `desertcanvasart-dotcom/openbookegypt` exists, empty and **public**. Proposed: make it private before the first push (the docs hold commercial terms and Autoura details). | G17 | now | open |
 | OI-49 | **Ledger details to confirm** (built as proposed, on made-up figures): "Priced" shows the approval date, the day the 14 days start; the passport basis is stated as "Rates for EU passports" or "Rates for non-EU passports"; the ledger is identified by the first 8 characters of its version, since no reference format is decided; "Payment processing included" comes from the design system and has to be true at the payment gateway (OI-26). | Design system "Ledger" | Gate 2 review | open |
-| OI-50 | **How old may a draft be when it is approved?** The 14 days count from approval (G19), so a draft built three weeks ago could still be approved with its old rates and exchange rate. Proposed: refuse a draft more than 2 days old; building again takes one click. Not enforced yet. | `01` §5.2, §7 | Gate 2 | open |
 | OI-36 | **Proposals awaiting a yes:** C17 (official link, needs A2), C18 (lines without validity: vehicles, tips, airport and hotel staff, water), C20 (reviews from travelled enquiries), C21 (noindex instead of robots for quotes), C22 (currency variants and canonical), the new `CurrencySwitch` and `Breadcrumbs` components, `/enquire/` noindex. | `00` §4, `02` §1, §4 | Gate 2 | open |
 
 ## Autoura
@@ -88,3 +87,4 @@
 | OI-33, OI-44 | Supplier permissions and disclosure register | Not needed: supplier rates are shown, the owner controls them (G18) | 7 Dec 2026 |
 | OI-46 | Exchange-rate moves on approved prices | Ignored; only rate changes are flagged (G20) | 7 Dec 2026 |
 | OI-47 | Autoura re-read before A1 | Done at `c29ac3c`; the differences are in `01` §2. A1 sends the rate's service code, and the ledger shows it as the reference | 7 Dec 2026 |
+| OI-50 | Oldest draft that can be approved | 2 days, then it has to be built again (G21) | 7 Dec 2026 |

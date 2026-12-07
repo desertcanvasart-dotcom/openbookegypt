@@ -1,6 +1,6 @@
 import type { LinesRequest } from './autoura-contract'
 import { readResponse } from './build'
-import { VALIDITY_DAYS } from './config'
+import { DRAFT_MAX_AGE_DAYS, VALIDITY_DAYS } from './config'
 import { addDays, earliest, utcDate } from './dates'
 import { parseCents } from './money'
 import { hiddenTerms, toPublicLines, type SupplierDisplays } from './public-lines'
@@ -41,6 +41,9 @@ export function approveLedger(input: ApprovalInput): ApprovalResult {
     ...checkPublished(published, { now, itinerariesEnabled: input.itinerariesEnabled, hiddenTerms: terms }),
   ]
   if (draft.state !== 'draft') findings.push({ rule: 'STATE', message: 'Only a draft can be approved.' })
+  if (now.getTime() - Date.parse(draft.builtAt) > DRAFT_MAX_AGE_DAYS * 86_400_000) {
+    findings.push({ rule: 'STATE', message: `The draft is more than ${DRAFT_MAX_AGE_DAYS} days old. Build it again.` })
+  }
   // Checked by value: key order can change on the way through the database.
   if (!sameContent(linesPublic, toPublicLines(lines, suppliers))) {
     findings.push({ rule: 'R7', message: 'How a supplier is shown changed after the build. Build the ledger again.' })

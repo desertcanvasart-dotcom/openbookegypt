@@ -178,6 +178,16 @@ describe('who can approve', () => {
     await expect(approve(person(ADHAM), ledger)).rejects.toThrow(/R7/)
   })
 
+  it('not once the draft is more than 2 days old', async () => {
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+    // How suppliers are shown was set during this run, so leave them out of it.
+    const built = (h: number) => ({ ...draft(), lines: draft().lines.map((l) => ({ ...l, supplier: null })), builtAt: hoursAgo(h) })
+    const old = await save(built(48.1))
+    await expect(approve(person(ADHAM), old)).rejects.toThrow(/more than 2 days old/)
+    const recent = await save(built(47.9))
+    expect(await approve(person(ADHAM), recent)).toBe(addDays(TODAY, VALIDITY_DAYS))
+  })
+
   it('not an itinerary', async () => {
     const ledger = await save({ ...draft(), productType: 'itinerary' })
     await expect(approve(person(ADHAM), ledger)).rejects.toThrow(/R9/)

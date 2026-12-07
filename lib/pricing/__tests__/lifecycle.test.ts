@@ -20,7 +20,13 @@ describe('expiry', () => {
     expect(show().validUntil).toBe('2026-12-15')
   })
   it('is never later than the travel window', () => {
-    expect(show(SUPPLIERS, new Date('2027-02-20T10:00:00Z')).validUntil).toBe('2027-02-28')
+    const approved = approveLedger({ draft: { ...draftFor(), travelTo: '2026-12-10' }, approvedBy: APPROVER, suppliers: SUPPLIERS, itinerariesEnabled: false, now: NOW })
+    expect(approved).toMatchObject({ ok: true, published: { validUntil: '2026-12-10' } })
+  })
+  it('starts only from a draft built in the last 2 days', () => {
+    const at = (now: string) => approveLedger({ draft: draftFor(), approvedBy: APPROVER, suppliers: SUPPLIERS, itinerariesEnabled: false, now: new Date(now) })
+    expect(at('2026-12-03T09:30:00Z')).toMatchObject({ ok: true, published: { validUntil: '2026-12-17' } })
+    expect(at('2026-12-03T09:30:01Z')).toMatchObject({ ok: false, findings: [{ rule: 'STATE', message: expect.stringContaining('more than 2 days old') }] })
   })
 })
 

@@ -7,6 +7,9 @@ export const FEE_RATE = 0.13
 /** Days an approved price stays up, counted from its approval (G19). */
 export const VALIDITY_DAYS = 14
 
+/** A draft older than this cannot be approved: build it again (G21). Also in the database. */
+export const DRAFT_MAX_AGE_DAYS = 2
+
 /** Oldest exchange rate a ledger may be built with. Proposed, awaiting the owner (OI-06). */
 export const FX_MAX_AGE_DAYS = 2
 

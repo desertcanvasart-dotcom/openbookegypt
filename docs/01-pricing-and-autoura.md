@@ -225,7 +225,7 @@ The rules are triggers on `ledgers`, so they hold for every caller, including th
 
 - **Insert:** always a draft, by active staff, with R1 to R4 checked again. It replaces the earlier draft of the same price.
 - **Figures:** never change after the insert.
-- **Draft → approved:** the caller is an approver, has passed a second factor, and is not the builder; no open problems (`blockers`) were saved with the draft; no supplier on it has been given another display since the build; it is not an itinerary. The database sets the approver, the time and `valid_until` itself.
+- **Draft → approved:** the caller is an approver, has passed a second factor, and is not the builder; no open problems (`blockers`) were saved with the draft; no supplier on it has been given another display since the build; it is not an itinerary; it was built in the last 48 hours (G21). The database sets the approver, the time and `valid_until` itself.
 - **Approved → superseded** when its replacement is approved, in the same transaction; **approved → withdrawn** with a reason. Nothing comes back.
 - At most one approved ledger and one draft per product, window, group size and currency.
 
