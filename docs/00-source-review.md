@@ -52,6 +52,14 @@ These amend the source documents. Where a document disagrees, the decision wins.
 | G16 | **Changes to Autoura are approved in advance** when they are generic (usable by any company on Autoura, not built only for Capital) and do not contradict, delete or change any function already in use. | G3 |
 | G17 | Code lives on GitHub under the `desertcanvasart-dotcom` account. Hosting is **Railway**. Open Book gets its **own new Supabase project**. | OI-15, OI-16, OI-17 |
 
+**Added 7 Dec 2026, during Gate 2:**
+
+| # | Decision | Amends |
+|---|---|---|
+| G18 | **Supplier rates are shown without supplier permission.** Suppliers give the owner their rates with their margin included, so the owner controls how they are used. No permission evidence, no combined lines. (Supplier names stay off the site unless staff choose to show one; the owner has not asked for names.) | Pilot brief §3 and its checklist; opening prompt §1 (confidential rates); tech spec §3.1, R7; design system "Combined line"; C19 |
+| G19 | **A price is valid for 14 days, counted from its approval.** | Tech spec §17.3, OI-05, OI-45 |
+| G20 | **Exchange-rate moves never flag or change an approved price.** Only a change to the rate itself does. | `01` §7, OI-46 |
+
 ---
 
 ## 3. Requirements by document
@@ -156,7 +164,7 @@ The precedence order is the opening prompt's §2. **Each resolution below is a p
 | C16 | Basis types stored per rate line vs rates owned by Autoura. | Tech spec §3.1 vs G1 | The basis is derived from the Autoura rate type: entrance fees are `government`; guides, vehicles, tips and Capital assistance are `capital`; meals, activities and other suppliers are `supplier`. The mapping is a code table, reviewed by the owner. |
 | C17 | The official source link for government lines (R8) has no home in Autoura. | Tech spec R8 vs Autoura schema | Proposed Autoura change A2 (an `official_url` field on entrance fees), for the owner's approval. Until then R8 fails and government lines cannot be approved. |
 | C18 | R11 (every rate valid for the whole window) vs Autoura transport and tip rates having no validity dates. | Tech spec R11 vs Autoura schema | Proposed: lines with no validity in Autoura are treated as valid until they change; the ledger's own expiry (OI-05) caps the risk, and the hourly check catches changes. The ledger footer does not claim a validity for them. **Needs approval.** Alternative: Autoura change A3 adds validity dates to transport and tips. |
-| C19 | Disclosure register in Supabase and Sanity vs supplier data in Autoura. | Tech spec §2 vs G1 | The register stays in Open Book (Gate 0 table): one row per Autoura supplier used, named or combined, with the evidence. Sanity keeps no copy (one source avoids drift). |
+| C19 | Disclosure register in Supabase and Sanity vs supplier data in Autoura. | Tech spec §2 vs G1 | *Decided* (G18): no disclosure register. Open Book keeps only an optional display setting per supplier (show by name, replacement label). |
 | C20 | Reviews come from bookings with `status = travelled`, but bookings live in Autoura. | Tech spec §7 `/service/reviews/` vs G5 | Staff mark an enquiry as travelled in Open Book when Autoura shows the trip done; reviews are attached to those. Revisit if Autoura can say it. **Needs approval.** |
 | C21 | Quote and PDF routes disallowed in robots.txt **and** noindex vs "don't block a URL in robots while expecting crawlers to read its noindex". | Silo §7, tech spec §6 vs AI-readability §7 | Quotes are protected by a 128-bit token and send `X-Robots-Tag: noindex, nofollow`. They are not disallowed in robots.txt, so the noindex can be read. `/admin` sits behind sign-in and also sends noindex. **Needs approval.** |
 | C22 | One canonical URL vs prices that change by visitor country. | Silo §3 vs G7 | The canonical URL stays clean. Pages are cached per currency, never per visitor. JSON-LD carries the `Offer` for the currency the page shows. A visible "Prices in: € / US$" switch lets anyone change it. Details in `02-build-plan.md` §5. |

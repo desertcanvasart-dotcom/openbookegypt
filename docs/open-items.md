@@ -8,7 +8,6 @@
 
 | # | Item | Source | Needed by | Status |
 |---|---|---|---|---|
-| OI-05 | **Price validity period** for approved ledgers. Proposed: 14 days, renewed by re-approval. | Tech spec §17.3 | Gate 2 | open |
 | OI-06 | **FX maximum age** at build. Proposed: 2 days (as Autoura Publish). | Tech spec §17.2, R6 | Gate 2 | open |
 | OI-10 | **Who receives the 13% fee** (split between Travel Digital Era and Capital). Not stated on the site until agreed. | Pilot brief §2, §8 | Gate 3 (copy) | open |
 | OI-11 | **Tips:** a ledger line, or "not included" with a typical amount. | Tech spec §17.5 | Gate 2 | open |
@@ -29,6 +28,7 @@
 | OI-07 | **The three day tours entered** in Capital's Autoura account with their rates (Giza and Sphinx, Saqqara and Dahshur, Luxor West Bank). Owner will say when done. | G13 | Gate 2 (real fixtures) | blocked (owner) |
 | OI-08 | **Website-lead setup:** a brand mapping `openbookegypt` → Capital's account, and the shared HMAC secret for Open Book. | `01` §3, §9 | Gate 3 | open |
 | OI-09 | **Autoura changes:** A1 (read-only lines endpoint), A2 (`official_url` on entrance fees), A3 (validity on transport and tips, optional), A4 (quote intake, Gate 3). Approved in advance if generic and they change no existing function (G16); each goes to Autoura as a pull request, not merged by me. | `01` §3 | Gate 2 (A1, A2) | answered |
+| OI-47 | **Autoura re-read before A1.** `01` §2 describes Autoura at `f8f15ce` (25 Nov 2026). By 7 Dec 2026 `main` was 310 commits ahead, with changes to the pricing engine (markup by type of service, car cards) and child prices. Re-check §2 and the A1 design first. A1 also has to decide whether to send a rate's service code: `01` §6.4 shows it, the §4.2 contract does not carry it, so lines use the first 8 characters of the rate id. | `01` §2, §4.2, §6.4 | Gate 2 (M4) | open |
 | OI-39 | **Where "water, parking and tolls" lives** in Autoura, if it is a line at all. | `01` §12 | Gate 2 | open |
 
 ## Accounts and access
@@ -53,7 +53,6 @@
 | OI-28 | **Search targets** validated against Travel2Egypt's Search Console data. | Silo §9.1 | Gate 3 | open |
 | OI-29 | **Travel2Egypt pages** that link to Open Book products with `?src=t2e`. | Silo §9.2 | after launch | open |
 | OI-30 | **Policy texts**: privacy, terms, cancellation schedule, booking and protection page. | Tech spec §15; pilot brief §4, §7 | Gate 3 | open |
-| OI-33 | **Disclosure register** entries for every supplier in the three tours (for example the lunch restaurant), with evidence. | Pilot brief §3 | Gate 2 (register), launch (evidence) | open |
 | OI-35 | **Trip stories**: route, the order of the day, why this sequence, per tour; DayLine stops and approximate times. | Pilot brief §6; tech spec §15 | Gate 3 | open |
 | OI-37 | **Payment terms** for day tours: pay on the day or a small deposit (amount). | Pilot brief §4 | Gate 3 | open |
 | OI-40 | **Not-included items** with typical amounts, per tour. | Pilot brief §6.3 | Gate 3 | open |
@@ -83,3 +82,6 @@
 | — | Editor and approver | Mr. Hussein and Adham; never both on one record (G11) | 27 Nov 2026 |
 | — | Custom quotes | Built in Open Book, sent to Autoura; bookings in Autoura (G5) | 27 Nov 2026 |
 | — | Real data as fixtures | Allowed (G13) | 27 Nov 2026 |
+| OI-05, OI-45 | Price validity | 14 days, counted from approval (G19) | 7 Dec 2026 |
+| OI-33, OI-44 | Supplier permissions and disclosure register | Not needed: supplier rates are shown, the owner controls them (G18) | 7 Dec 2026 |
+| OI-46 | Exchange-rate moves on approved prices | Ignored; only rate changes are flagged (G20) | 7 Dec 2026 |
