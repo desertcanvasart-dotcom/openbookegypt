@@ -36,7 +36,7 @@
 
 | # | Item | Source | Needed by | Status |
 |---|---|---|---|---|
-| OI-17 | **New Supabase project** for Open Book: who creates it (I have no Supabase account access), its region, and how the keys reach me (a local `.env.local`, never in chat). | G17 | Gate 2 (M2) | open |
+| OI-17 | **Supabase project for Open Book:** `.env.local` was not in the project folder on 7 Dec 2026, so nothing is applied yet. Needed there: the names in `.env.example`, including `SUPABASE_DB_URL` (the API keys alone cannot create tables). Then: two-step sign-in switched on, public sign-ups switched off, and accounts for Mr. Hussein and Adham (names and emails entered by the owner in the dashboard). | G17 | Gate 2 (M2) | blocked (owner) |
 | OI-18 | **Sanity project**, **email provider** (Postmark or Resend; Autoura uses Resend), **analytics** (Plausible or GA4 with consent), **Sentry**, **Cloudflare Turnstile** keys. | Opening prompt §4 | Gate 3 | open |
 | OI-31 | **Production domain** `openbookegypt.com`: confirmed, and who manages its DNS. | AI-readability §4 | Gate 3 | open |
 | OI-32 | **Operations mailbox** for enquiry notifications. | Tech spec §17.6 | Gate 3 | open |
@@ -87,3 +87,4 @@
 | OI-33, OI-44 | Supplier permissions and disclosure register | Not needed: supplier rates are shown, the owner controls them (G18) | 7 Dec 2026 |
 | OI-46 | Exchange-rate moves on approved prices | Ignored; only rate changes are flagged (G20) | 7 Dec 2026 |
 | OI-47 | Autoura re-read before A1 | Done at `c29ac3c`; the differences are in `01` §2. A1 sends the rate's service code, and the ledger shows it as the reference | 7 Dec 2026 |
+| OI-50 | Oldest draft that can be approved | 2 days, then it has to be built again (G21) | 7 Dec 2026 |

@@ -59,6 +59,7 @@ These amend the source documents. Where a document disagrees, the decision wins.
 | G18 | **Supplier rates are shown without supplier permission.** Suppliers give the owner their rates with their margin included, so the owner controls how they are used. No permission evidence, no combined lines. (Supplier names stay off the site unless staff choose to show one; the owner has not asked for names.) | Pilot brief §3 and its checklist; opening prompt §1 (confidential rates); tech spec §3.1, R7; design system "Combined line"; C19 |
 | G19 | **A price is valid for 14 days, counted from its approval.** | Tech spec §17.3, OI-05, OI-45 |
 | G20 | **Exchange-rate moves never flag or change an approved price.** Only a change to the rate itself does. | `01` §7, OI-46 |
+| G21 | **A draft more than 2 days old cannot be approved.** It has to be built again, so old rates never go live. | `01` §5.2, OI-50 |
 
 ---
 

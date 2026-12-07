@@ -8,7 +8,7 @@ The owner is Faris. When something is unclear, ask; never invent a business fact
 
 | Topic | Document |
 |---|---|
-| Decisions that override the source documents (G1–G20) and every conflict | `docs/00-source-review.md` |
+| Decisions that override the source documents (G1–G21) and every conflict | `docs/00-source-review.md` |
 | How prices travel from Autoura to an approved ledger | `docs/01-pricing-and-autoura.md` |
 | Routes, content model, components, milestones | `docs/02-build-plan.md` |
 | What is still missing | `docs/open-items.md` |
@@ -29,7 +29,7 @@ Work in gates and stop at each one for the owner's approval (opening prompt §6)
 - **Currency by visitor country:** Eurozone → EU-passport rates in €; UK → £; everyone else → US$. Formats `€1,284.00`, `£1,284.00`, `US$1,284.00`, from one shared formatter.
 - **Every price states its basis** (travellers and dates) and carries a DateStamp. No bare "from" prices, no crossed-out prices, no countdowns.
 - **Supplier rates are shown, and need no supplier permission** (G18). Supplier ids, and the names of suppliers staff have not chosen to show, never reach the browser in any form: HTML, JSON-LD, API responses, PDFs, `llms.txt`. Public output is built only from `lines_public`.
-- **An approved price stands for 14 days from approval** (G19). Exchange-rate moves never flag or change it (G20).
+- **An approved price stands for 14 days from approval** (G19). Exchange-rate moves never flag or change it (G20). A draft more than 2 days old cannot be approved (G21).
 
 ## Autoura
 

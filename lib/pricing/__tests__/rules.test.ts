@@ -99,7 +99,7 @@ describe('at approval', () => {
   })
 
   it('R5: blocks a window that has already ended', () => {
-    expect(atApproval(undefined, { now: new Date('2027-03-01T00:00:00Z') })).toEqual(['R5'])
+    expect(atApproval((d) => (d.travelTo = '2026-11-30'))).toEqual(['R5'])
   })
 
   it('R10: blocks the person who built it', () => {
